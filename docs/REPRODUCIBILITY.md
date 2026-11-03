@@ -1,33 +1,29 @@
 # Reproducibility record
 
-## Saved reference runs
+## Generate the results
 
-The checked-in `results/baseline/` and `results/aqmy/` directories contain scenario outputs from the research runs used in the current draft.
-
-- Baseline validation: 500,000 trials; mean completion rounds 9.209472 versus analytical 9.2002105; difference 1.18 standard errors.
-- AQMY validation: 500,000 trials; mean completion rounds 9.195458 versus analytical 9.2002105; difference 0.61 standard errors.
-
-These checks validate the geometric-generation-time sampler for the selected three-link case. They do not validate every physical assumption.
-
-## Re-running
-
-Use `scripts/run_all.sh`, which defaults to 100,000 trials per scenario suite. For the larger run:
+The GitHub repository contains source code and experiment instructions. It does not currently include the earlier local result snapshots. Generate fresh CSV/JSON tables and figures with:
 
 ```bash
 TRIALS=500000 ./scripts/run_all.sh
 ```
 
-Seeds can be overridden:
+Or run each model separately:
 
 ```bash
-TRIALS=500000 BASELINE_SEED=20261102 AQMY_SEED=20261101 ./scripts/run_all.sh
+python simulations/baseline/quantum_memory_relevance_sim.py --trials 500000 --seed 20261102 --out results/baseline_run --figures figures/baseline_run
+python simulations/aqmy/aqmy_experiments.py --trials 500000 --seed 20261101 --out results/aqmy_run --figures figures/aqmy_run
 ```
+
+## Validation scope
+
+Each model compares its Monte Carlo mean completion rounds with the analytical expected maximum of independent geometric random variables. This checks the generation-time sampler for the selected case; it does not validate every physical assumption, hardware parameter, quantum operation, or architecture comparison.
 
 ## Confidence intervals
 
 - The baseline model reports Wilson intervals for delivery probabilities.
-- The AQMY model estimates its rate interval with 20 batch means. This is an approximate Monte Carlo interval and does not include physical parameter uncertainty or model-form uncertainty.
+- The AQMY model estimates its throughput interval using 20 batch means. This is an approximate Monte Carlo interval and excludes physical-parameter and model-form uncertainty.
 
 ## Preserve provenance
 
-When generating new results, retain the command, seed, trial count, package versions, input configuration, and validation JSON alongside the outputs. Do not overwrite the saved reference outputs without recording the change.
+For every result set used in a paper, preserve the command, Git commit SHA, random seed, trial count, package versions, configuration, and validation JSON. Copy manuscript-relevant outputs into a versioned results folder only after reviewing them. Do not overwrite prior outputs without recording the change.
