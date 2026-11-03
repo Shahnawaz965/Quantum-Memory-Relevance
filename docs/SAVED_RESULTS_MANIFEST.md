@@ -1,27 +1,17 @@
-# Saved result manifest
+# Results and generated artifacts
 
-The checked-in CSV/JSON files are snapshots from the research runs used in the current manuscript draft. They should be treated as reference outputs, not as hardware measurements.
+This GitHub repository currently stores the simulation source code, tests, assumptions, and reproducibility instructions. It does not currently check in the earlier local CSV/JSON result snapshots or PNG figures.
 
-## Baseline experiment set
+Running the scripts generates these artifacts:
 
-- Scenario count: 56 (four groups: coherence time, link-generation probability, link heterogeneity, memory efficiency).
-- Trials per scenario: 500,000.
-- The validation record reports an observed mean of 9.209472 rounds versus an analytical value of 9.2002105102, a difference of 1.18 Monte Carlo standard errors.
-- The historical validation JSON does not record the random seed. The script's current default seed is 20261030; do not assume it was the seed used for the saved historical output unless independently confirmed.
+- Baseline: `results/baseline_run/scenario_summary.csv`, `results/baseline_run/validation.json`, and figures under `figures/baseline_run/`.
+- AQMY: `results/aqmy_run/aqmy_scenario_results.csv`, `results/aqmy_run/aqmy_scenario_results.json`, `results/aqmy_run/validation.json`, and figures under `figures/aqmy_run/`.
 
-## AQMY experiment set
-
-- Scenario count: 55 (six groups: coherence time, link probability, fidelity requirement, memory efficiency, application deadline, and chain length).
-- Trials per scenario: 500,000.
-- Recorded seed in `results/aqmy/validation.json`: 20261101.
-- The validation record reports an observed mean completion round of 9.195458 versus an analytical value of 9.2002105102, a difference of approximately 0.61 standard errors.
-- The `decoherence_budget` column was recomputed to include the per-swap visibility-retention factor used by the model. AQMY throughput values are unchanged by this correction.
-
-## Reproducing the saved runs
+Example reproduction commands:
 
 ```bash
-python simulations/baseline/quantum_memory_relevance_sim.py --trials 500000 --seed 20261030 --out results/reproduced_baseline --figures figures/reproduced_baseline
-python simulations/aqmy/aqmy_experiments.py --trials 500000 --seed 20261101 --out results/reproduced_aqmy --figures figures/reproduced_aqmy
+python simulations/baseline/quantum_memory_relevance_sim.py --trials 500000 --seed 20261102 --out results/baseline_run --figures figures/baseline_run
+python simulations/aqmy/aqmy_experiments.py --trials 500000 --seed 20261101 --out results/aqmy_run --figures figures/aqmy_run
 ```
 
-The baseline seed above is the script default and a suggested reproduction seed; the historical saved run's seed is not recorded in its validation JSON.
+Record the exact commit, command, random seed, trial count, package versions, and configuration alongside any outputs used in a manuscript. Do not describe illustrative model outputs as hardware measurements.
