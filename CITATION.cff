@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this research code, please cite it as follows. A formal publication citation will be added after publication."
+title: "Analysing Relevance of Quantum Memory for Quantum Networks: Simulation and AQMY Research Code"
+authors:
+  - family-names: Faiyaz
+    given-names: Mohammad Shahnawaz
+    affiliation: "Amity School of Engineering and Technology, Amity University Uttar Pradesh, Lucknow, India"
+type: software
+license: NOASSERTION
+version: 0.1.0
+date-released: 2026-11-03
