@@ -1,0 +1,2 @@
+profile_id,platform,source_doi,measurement_temperature_K,encoding,coherence_time_s,coherence_metric,write_efficiency,read_efficiency,storage_fidelity,storage_time_s,modes,mode_type,crosstalk_measurement,timing_jitter_s,wavelength_nm,notes
+EXAMPLE_TEMPLATE,,,,,,,,,,,,,,,,
