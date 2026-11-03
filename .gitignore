@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.log
+results/baseline_run/
+results/aqmy_run/
+figures/baseline_run/
+figures/aqmy_run/
