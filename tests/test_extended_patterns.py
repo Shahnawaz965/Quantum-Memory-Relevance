@@ -21,7 +21,7 @@ class ExtendedPatternTests(unittest.TestCase):
         # Strict age gate should not use less generation time than no gate
         strict=next(r for r in rows if r["cutoff_rounds"]==1)
         no_gate=next(r for r in rows if r["cutoff_rounds"]=="none")
-        self.assertGreaterEqual(strict["mean_rounds"],no_gate["mean_rounds"])
+        self.assertGreaterEqual(strict["mean_elapsed_generation_rounds"],no_gate["mean_elapsed_generation_rounds"])
 
     def test_p3_stationary_mean_is_preserved(self):
         row=extended.p3_markov_modulation(3000,789)[0]
