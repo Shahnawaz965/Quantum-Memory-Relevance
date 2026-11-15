@@ -128,7 +128,8 @@ Run the extended patterns from the repository root:
 ```bash
 python simulations/extended/patterns_p1_p5.py \
   --trials 200000 --seed 20261115 \
-  --out results/extended_p1_p5
+  --out results/extended_p1_p5 \
+  --figures figures/extended_p1_p5
 ```
 
 The default P3 parameters are an **illustrative stationary-mean-matched
