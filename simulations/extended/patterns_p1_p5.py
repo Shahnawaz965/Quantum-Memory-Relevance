@@ -250,11 +250,44 @@ def p5_finite_slots(arrivals_per_rep=20000,replications=12,seed=20261105,
               "qualified_throughput_per_s":qrate,"estimated_qualification_probability":p_qualified})
     return rows
 
+
+def make_figures(p1p4_df,p5_df,outdir):
+    outdir=Path(outdir); outdir.mkdir(parents=True,exist_ok=True)
+    fig,axes=plt.subplots(2,2,figsize=(11,8))
+    d=p1p4_df[p1p4_df.pattern=="P1_fixed_mean_heterogeneity"]
+    axes[0,0].bar(d.case,d.AQMY_per_s); axes[0,0].set_title("P1: fixed-mean link heterogeneity")
+    axes[0,0].set_ylabel("AQMY (qualified deliveries/s)"); axes[0,0].tick_params(axis="x",rotation=20)
+    d=p1p4_df[p1p4_df.pattern=="P2_batch_reset_age_gate"].copy()
+    labels=["No gate" if x=="none" else str(x) for x in d.cutoff_rounds]
+    axes[0,1].plot(labels,d.AQMY_per_s,marker="o"); axes[0,1].set_title("P2: batch-reset age gate")
+    axes[0,1].set_xlabel("Age-range cutoff (rounds)"); axes[0,1].set_ylabel("AQMY (1/s)")
+    d=p1p4_df[p1p4_df.pattern=="P3_temporal_correlation"]
+    axes[1,0].bar(d.case,d.AQMY_per_s); axes[1,0].set_title("P3: IID vs Markov modulation")
+    axes[1,0].set_ylabel("AQMY (1/s)"); axes[1,0].tick_params(axis="x",rotation=15)
+    d=p1p4_df[p1p4_df.pattern=="P4_effective_coherence_allocation"]
+    axes[1,1].bar(["Equal","Age-weighted"],d.AQMY_per_s); axes[1,1].set_title("P4: effective coherence allocation")
+    axes[1,1].set_ylabel("AQMY (1/s)")
+    for ax in axes.flat: ax.grid(True,axis="y",alpha=.25)
+    fig.tight_layout(); fig.savefig(outdir/"p1_p4_patterns.png",dpi=180); plt.close(fig)
+
+    fig,axes=plt.subplots(1,2,figsize=(11,4.5))
+    for cap,g in p5_df.groupby("capacity_slots_per_link"):
+        g=g.sort_values("arrival_rate_per_s")
+        axes[0].plot(g.arrival_rate_per_s,g.simulated_blocking,marker="o",label=f"{cap} slots")
+        axes[0].plot(g.arrival_rate_per_s,g.erlang_b_blocking,linestyle="--",alpha=.7)
+        axes[1].plot(g.arrival_rate_per_s,g.qualified_throughput_per_s,marker="o",label=f"{cap} slots")
+    axes[0].set_title("P5: blocking (dashed = Erlang-B)")
+    axes[0].set_xlabel("Arrival rate (requests/s)"); axes[0].set_ylabel("Blocking fraction")
+    axes[1].set_title("P5: qualified throughput"); axes[1].set_xlabel("Arrival rate (requests/s)")
+    axes[1].set_ylabel("Qualified deliveries/s")
+    for ax in axes: ax.grid(True,alpha=.25); ax.legend()
+    fig.tight_layout(); fig.savefig(outdir/"p5_finite_slots.png",dpi=180); plt.close(fig)
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--trials",type=int,default=200000)
     ap.add_argument("--seed",type=int,default=20261115)
-    ap.add_argument("--out",type=Path,default=Path("results/extended_p1_p5"))
+    ap.add_argument("--out",type=Path,default=Path("results/extended_p1_p5"))\n    ap.add_argument("--figures",type=Path,default=Path("figures/extended_p1_p5"))
     ap.add_argument("--p3-q-good",type=float,default=.35)
     ap.add_argument("--p3-q-bad",type=float,default=.03)
     ap.add_argument("--p3-good-to-bad",type=float,default=.10)
@@ -274,7 +307,7 @@ def main():
     df.to_json(a.out/"p1_p4_results.json",orient="records",indent=2)
     df.to_csv(a.out/"p1_p4_results.csv",index=False)
     p5=p5_finite_slots(a.p5_arrivals,a.p5_replications,a.seed+4000)
-    pd.DataFrame(p5).to_csv(a.out/"p5_finite_slot_results.csv",index=False)
+    p5_df=pd.DataFrame(p5)\n    p5_df.to_csv(a.out/"p5_finite_slot_results.csv",index=False)\n    make_figures(df,p5_df,a.figures)
     summary={"status":"new implementation; not a reproduction claim",
       "trials_per_p1_p4_case":a.trials,"p3_parameters":{"q_good":a.p3_q_good,"q_bad":a.p3_q_bad,
       "p_good_to_bad":a.p3_good_to_bad,"p_bad_to_good":a.p3_bad_to_good},
