@@ -96,26 +96,21 @@ def p2_batch_age_gate(trials,seed,cutoffs=(1,2,5,10,25,None)):
     rows=[]
     for j,C in enumerate(cutoffs):
         rng=np.random.default_rng(seed+j)
-        accepted=[]; total_rounds=[]; attempts=0
-        # Cohorts are independently regenerated until their completion-round
-        # range is within C. Total elapsed generation rounds include discards.
-        while len(accepted)<trials:
-            need=trials-len(accepted)
-            batch=max(2000,min(need*2,50000))
-            cohort=rng.geometric(Q_BASE,size=(batch,3))
+        rounds=np.zeros((trials,3),dtype=np.int32)
+        elapsed_rounds=np.zeros(trials,dtype=float)
+        pending=np.ones(trials,dtype=bool)
+        # Each request independently regenerates complete cohorts until its
+        # completion-round range passes the gate. Discarded cohort durations
+        # are charged to that request's renewal-cycle elapsed time.
+        while pending.any():
+            idx=np.flatnonzero(pending)
+            cohort=rng.geometric(Q_BASE,size=(len(idx),3))
             maxr=cohort.max(axis=1); span=maxr-cohort.min(axis=1)
-            ok=np.ones(batch,dtype=bool) if C is None else span<=C
-            for k in np.flatnonzero(ok)[:need]:
-                accepted.append(cohort[k].copy())
-                total_rounds.append(attempts+int(maxr[k]))
-            # Rejected cohorts consume their own completion time before retry.
-            rejected=np.flatnonzero(~ok)
-            if len(rejected):
-                attempts += int(np.sum(maxr[rejected]))
-            # Accepted cohort completion is recorded as cumulative rounds.
-            # For independent request cycles this is a per-request renewal clock.
-        rounds=np.asarray(accepted,dtype=int)
-        elapsed_rounds=np.asarray(total_rounds,dtype=float)
+            elapsed_rounds[idx] += maxr
+            ok=np.ones(len(idx),dtype=bool) if C is None else span<=C
+            accepted_idx=idx[ok]
+            rounds[accepted_idx]=cohort[ok]
+            pending[accepted_idx]=False
         r=evaluate_cycles([Q_BASE]*3,rounds,elapsed_rounds=elapsed_rounds,
                           seed_note=seed+500+j)
         rows.append({"pattern":"P2_batch_reset_age_gate","cutoff_rounds":"none" if C is None else C,**r})
@@ -199,7 +194,17 @@ def p5_finite_slots(arrivals_per_rep=20000,replications=12,seed=20261105,
     q=[Q_BASE]*3
     mean_rounds=expected_max_geometric(q)
     mean_service=mean_rounds*ATTEMPT_S+2*SWAP_CLASSICAL_S
-    p_qualified=.185  # explicitly a calibrated/assumed mark; replace with measured simulation estimate
+    # Estimate the physical/application qualification mark independently
+    # from the same declared request-cycle model; do not hard-code manuscript output.
+    rngq=np.random.default_rng(seed+987654)
+    qrounds=rngq.geometric(q,size=(200000,3))
+    qmax=qrounds.max(axis=1)
+    qages=(qmax[:,None]-qrounds)*ATTEMPT_S
+    qf=fidelity_from_ages(qages)
+    qlat=qmax*ATTEMPT_S+2*SWAP_CLASSICAL_S
+    qread=(rngq.random((len(qrounds),3))<ETA_READ).all(axis=1)
+    qswap=rngq.random(len(qrounds))<P_SWAP**2
+    p_qualified=float(np.mean(qread&qswap&(qf>=FMIN)&(qlat<=DEADLINE_S)))
     for cap in capacities:
         for lam in arrival_rates:
             rep=[]
@@ -233,7 +238,7 @@ def p5_finite_slots(arrivals_per_rep=20000,replications=12,seed=20261105,
               "mean_service_time_ms":mean_service*1000,"offered_load_erlangs":A,
               "simulated_blocking":bsim,"erlang_b_blocking":erlang_b(cap,A),
               "absolute_blocking_error":abs(bsim-erlang_b(cap,A)),
-              "qualified_throughput_per_s":qrate,"assumed_qualification_probability":p_qualified})
+              "qualified_throughput_per_s":qrate,"estimated_qualification_probability":p_qualified})
     return rows
 
 def main():
