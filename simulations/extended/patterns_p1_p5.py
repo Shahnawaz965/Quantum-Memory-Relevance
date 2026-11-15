@@ -70,14 +70,16 @@ def evaluate_cycles(q, rounds, elapsed_rounds=None, tm_s=TM_S, deadline_s=DEADLI
     read_ok=(np.random.default_rng(seed_note).random((len(rounds),n))<read_eff).all(axis=1) if seed_note is not None else np.ones(len(rounds),bool)
     swap_ok=np.random.default_rng(seed_note+1).random(len(rounds)) < P_SWAP**(n-1) if seed_note is not None else np.ones(len(rounds),bool)
     latency=maxr*ATTEMPT_S+(n-1)*SWAP_CLASSICAL_S
-    delivered=read_ok&swap_ok&(f>=FMIN)&(latency<=deadline_s)
     elapsed=latency if elapsed_rounds is None else np.asarray(elapsed_rounds)*ATTEMPT_S+(n-1)*SWAP_CLASSICAL_S
+    # The application deadline applies to the complete request cycle, including
+    # time spent discarding and regenerating cohorts under P2.
+    delivered=read_ok&swap_ok&(f>=FMIN)&(elapsed<=deadline_s)
     total=float(elapsed.sum())
     rate=float(delivered.sum())/total if total else 0.0
     ci=batch_rate_ci(delivered,elapsed)
     return {"qualified_deliveries":int(delivered.sum()),"trials":len(rounds),
             "AQMY_per_s":rate,"AQMY_batch_mean":ci[0],"AQMY_ci95_low":ci[1],"AQMY_ci95_high":ci[2],
-            "mean_rounds":float(maxr.mean()),"mean_storage_age_ms":float(ages.mean()*1000),
+            "mean_rounds":float(maxr.mean()),"mean_elapsed_generation_rounds":float((elapsed-(n-1)*SWAP_CLASSICAL_S).mean()/ATTEMPT_S),"mean_storage_age_ms":float(ages.mean()*1000),
             "mean_fidelity":float(f.mean()),"qualified_fraction":float(delivered.mean())}
 
 def p1_link_heterogeneity(trials,seed):
