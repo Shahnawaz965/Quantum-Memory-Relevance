@@ -11,6 +11,7 @@ import argparse, json, math
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 
 F0 = 0.99
 FMIN = 0.90
@@ -287,7 +288,8 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--trials",type=int,default=200000)
     ap.add_argument("--seed",type=int,default=20261115)
-    ap.add_argument("--out",type=Path,default=Path("results/extended_p1_p5"))\n    ap.add_argument("--figures",type=Path,default=Path("figures/extended_p1_p5"))
+    ap.add_argument("--out",type=Path,default=Path("results/extended_p1_p5"))
+    ap.add_argument("--figures",type=Path,default=Path("figures/extended_p1_p5"))
     ap.add_argument("--p3-q-good",type=float,default=.35)
     ap.add_argument("--p3-q-bad",type=float,default=.03)
     ap.add_argument("--p3-good-to-bad",type=float,default=.10)
@@ -307,14 +309,16 @@ def main():
     df.to_json(a.out/"p1_p4_results.json",orient="records",indent=2)
     df.to_csv(a.out/"p1_p4_results.csv",index=False)
     p5=p5_finite_slots(a.p5_arrivals,a.p5_replications,a.seed+4000)
-    p5_df=pd.DataFrame(p5)\n    p5_df.to_csv(a.out/"p5_finite_slot_results.csv",index=False)\n    make_figures(df,p5_df,a.figures)
+    p5_df=pd.DataFrame(p5)
+    p5_df.to_csv(a.out/"p5_finite_slot_results.csv",index=False)
+    make_figures(df,p5_df,a.figures)
     summary={"status":"new implementation; not a reproduction claim",
       "trials_per_p1_p4_case":a.trials,"p3_parameters":{"q_good":a.p3_q_good,"q_bad":a.p3_q_bad,
       "p_good_to_bad":a.p3_good_to_bad,"p_bad_to_good":a.p3_bad_to_good},
       "p3_note":"Illustrative stationary-mean-matched Markov parameters; manuscript-specific transition values must be supplied to reproduce manuscript numbers.",
       "p5_arrivals_per_replication":a.p5_arrivals,"p5_replications":a.p5_replications,
       "p5_total_arrivals":a.p5_arrivals*a.p5_replications*12,
-      "p5_note":"Path-level loss-system abstraction. Qualification probability is an explicit provisional parameter and must be replaced by a joint physical/application qualification simulation before treating throughput values as manuscript reproduction.",
+      "p5_note":"Path-level loss-system abstraction. Qualification probability is estimated in a separate Monte Carlo pass under the same simplified physical/application model; outputs still require comparison with manuscript parameters and results.",
       "assumptions":{"q_base":Q_BASE,"F0":F0,"Fmin":FMIN,"T_m_ms":TM_S*1000,
         "attempt_time_ms":ATTEMPT_S*1000,"read_efficiency":ETA_READ,"swap_success_probability":P_SWAP,
         "swap_visibility":NU_SWAP,"swap_plus_classical_ms":SWAP_CLASSICAL_S*1000,
