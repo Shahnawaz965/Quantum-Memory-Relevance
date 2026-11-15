@@ -43,7 +43,7 @@ class ExtendedPatternTests(unittest.TestCase):
         rows=extended.p5_finite_slots(arrivals_per_rep=100,replications=2,seed=12,
                                      capacities=(1,2),arrival_rates=(25,100))
         self.assertEqual(len(rows),4)
-        self.assertTrue(all(r["total_arrivals"]==400 for r in rows))
+        self.assertTrue(all(r["total_arrivals"]==200 for r in rows))
         self.assertTrue(all(0<=r["simulated_blocking"]<=1 for r in rows))
 
 if __name__=="__main__":
