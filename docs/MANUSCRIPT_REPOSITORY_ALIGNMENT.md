@@ -21,7 +21,7 @@ The extended patterns are:
 - P4: age-weighted effective-coherence allocation.
 - P5: finite-slot path reservation under concurrent Poisson arrivals, with Erlang-B comparison.
 
-These are manuscript-reported design and output claims. They are not confirmed by the two current repository simulation scripts merely because they appear in the manuscript.
+These are manuscript-reported design and output claims. A new configurable implementation module has since been added on the working branch, but its outputs have not yet been matched to the historical manuscript results.
 
 ## 2. What the repository currently implements
 
@@ -33,7 +33,7 @@ At the audited `main` commit:
 | `simulations/aqmy/aqmy_experiments.py` | E1 coherence, E2 link probability, E3 fidelity threshold, E4 memory efficiency, E5 deadline, E6 chain length | 55 |
 | `tests/test_models.py` | Unit checks for selected model functions and input validation | 9 |
 
-The two script suites have different scenario definitions and are not one matched 111-scenario experiment. In particular, the current scripts do not implement manuscript patterns P2, P3, P4, or P5, and the current P1 manuscript parameterisation is not a direct match to the baseline script's E3 profiles. The manuscript's 13 added request-cycle scenarios and separate P5 arrival experiment therefore remain to be mapped to versioned source code and run outputs.
+The two original script suites have different scenario definitions and are not one matched 111-scenario experiment. A separate module, `simulations/extended/patterns_p1_p5.py`, has now been added on the working branch. It implements P1 (three fixed-mean profiles), P2 (six batch-age-gate cases), P3 (IID control and Markov-modulated case), P4 (equal and age-weighted coherence allocation), and P5 (12 capacity/load settings with Erlang-B comparison). P1–P4 therefore contain 13 request-cycle cases in the new module. P3 uses documented illustrative defaults because the exact historical Markov transition matrix was not recoverable from the manuscript text alone. The module is a new implementation, not proof that the manuscript's historical outputs have been reproduced.
 
 ## 3. Reproduction status
 
@@ -69,7 +69,7 @@ python simulations/aqmy/aqmy_experiments.py \
   --figures figures/reproduction_aqmy_20261115
 ```
 
-These commands regenerate the two source-present suites only. They do not reproduce P1–P5 as reported in the manuscript.
+These commands regenerate the two original source-present suites. To execute the new extended implementation, also run:\n\n```bash\npython simulations/extended/patterns_p1_p5.py \\\n  --trials 200000 --seed 20261115 \\\n  --out results/extended_p1_p5\n```\n\nFor a numerical P3 reproduction, pass the manuscript's exact `q_good`, `q_bad`, `p_good_to_bad`, and `p_bad_to_good` values. The default P3 values are illustrative. The P5 model estimates its qualification probability in a separate Monte Carlo pass and uses path-level loss-system reservation; it is not a detailed per-link memory scheduler.
 
 ## 5. Required run record
 
@@ -94,7 +94,7 @@ SeQUeNCe is the relevant next tool to investigate for discrete-event quantum-net
 
 ## 7. Work required before calling the full manuscript reproducible
 
-- Recover or reconstruct the exact P1–P5 implementations and parameter files used to produce the manuscript outputs.
+- Compare the new P1–P5 implementation against the exact parameter files, seeds, and replication logic used to produce the manuscript outputs; in particular recover the original P3 Markov transition matrix.
 - Pin their seeds, trial/replication counts, and source revision.
 - Regenerate every table and figure from raw outputs.
 - Reconcile the 55 + 13 request-cycle count and the separate 2.88-million-arrival P5 count.
