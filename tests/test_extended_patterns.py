@@ -24,8 +24,9 @@ class ExtendedPatternTests(unittest.TestCase):
         self.assertGreaterEqual(strict["mean_elapsed_generation_rounds"],no_gate["mean_elapsed_generation_rounds"])
 
     def test_p3_stationary_mean_is_preserved(self):
-        row=extended.p3_markov_modulation(3000,789)[0]
-        self.assertAlmostEqual(row["stationary_mean_q"],.19,places=10)
+        rows=extended.p3_markov_modulation(3000,789)
+        self.assertEqual(len(rows),2)
+        self.assertAlmostEqual(rows[1]["stationary_mean_q"],.19,places=10)
 
     def test_p4_allocations_sum_to_budget(self):
         rows=extended.p4_age_weighted_coherence(3000,321,total_tm_ms=150)
