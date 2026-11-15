@@ -1,0 +1,27 @@
+{
+  "status": "new implementation; not a reproduction claim",
+  "trials_per_p1_p4_case": 200000,
+  "p3_parameters": {
+    "q_good": 0.35,
+    "q_bad": 0.03,
+    "p_good_to_bad": 0.1,
+    "p_bad_to_good": 0.1
+  },
+  "p3_note": "Illustrative stationary-mean-matched Markov parameters; manuscript-specific transition values must be supplied to reproduce manuscript numbers.",
+  "p5_arrivals_per_replication": 20000,
+  "p5_replications": 12,
+  "p5_total_arrivals": 2880000,
+  "p5_note": "Path-level loss-system abstraction. Qualification probability is estimated in a separate Monte Carlo pass under the same simplified physical/application model; outputs still require comparison with manuscript parameters and results.",
+  "assumptions": {
+    "q_base": 0.19,
+    "F0": 0.99,
+    "Fmin": 0.9,
+    "T_m_ms": 50.0,
+    "attempt_time_ms": 1.0,
+    "read_efficiency": 0.95,
+    "swap_success_probability": 0.98,
+    "swap_visibility": 0.995,
+    "swap_plus_classical_ms": 0.3,
+    "deadline_ms": 100.0
+  }
+}
