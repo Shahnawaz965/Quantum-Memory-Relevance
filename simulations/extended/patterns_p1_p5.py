@@ -148,9 +148,16 @@ def p3_markov_modulation(trials,seed,q_good=.35,q_bad=.03,p_good_to_bad=.10,p_ba
         remaining[success]=False
         if t>10_000_000: raise RuntimeError("Markov generation did not terminate")
     r=evaluate_cycles([Q_BASE]*3,rounds,seed_note=seed+1)
-    return [{"pattern":"P3_markov_modulated","q_good":q_good,"q_bad":q_bad,
-             "p_good_to_bad":p_good_to_bad,"p_bad_to_good":p_bad_to_good,
-             "stationary_mean_q":q_stationary,"stationary_bad_fraction":pi_bad,**r}]
+    # IID comparator with the same stationary mean success probability.
+    iid_rng=np.random.default_rng(seed+2)
+    iid_rounds=iid_rng.geometric([Q_BASE]*3,size=(trials,3))
+    iid=evaluate_cycles([Q_BASE]*3,iid_rounds,seed_note=seed+3)
+    return [
+      {"pattern":"P3_temporal_correlation","case":"IID_reference","stationary_mean_q":Q_BASE,**iid},
+      {"pattern":"P3_temporal_correlation","case":"Markov_modulated","q_good":q_good,"q_bad":q_bad,
+       "p_good_to_bad":p_good_to_bad,"p_bad_to_good":p_bad_to_good,
+       "stationary_mean_q":q_stationary,"stationary_bad_fraction":pi_bad,**r}
+    ]
 
 def p4_age_weighted_coherence(trials,seed,total_tm_ms=150.0):
     rng=np.random.default_rng(seed)
