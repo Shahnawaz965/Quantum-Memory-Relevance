@@ -232,8 +232,8 @@ def p5_finite_slots(arrivals_per_rep=20000,replications=12,seed=20261105,
                     rr=rng.geometric(q)
                     service=int(rr.max())*ATTEMPT_S+2*SWAP_CLASSICAL_S
                     active.append(t+service); admitted+=1
-                    # Qualified mark approximates independent physical/application
-                    # pass probability; see limitation in README.
+                    # Qualification mark is sampled from the independently estimated
+                    # physical/application pass probability for this model.
                     qualified += int(rng.random()<p_qualified)
                 end_time=max(active+[t])
                 rep.append({"blocking":blocked/arrivals_per_rep,
