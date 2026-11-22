@@ -17,7 +17,7 @@ Research code and reproducibility materials for the study **“Analysing Relevan
 
 ## Quick start
 
-Python 3.10+ is recommended.
+Python 3.12+ is recommended for compatibility with SeQUeNCe.
 
 ```bash
 git clone https://github.com/Shahnawaz965/Quantum-Memory-Relevance.git
@@ -51,6 +51,18 @@ Run both:
 ```bash
 ./scripts/run_all.sh
 ```
+
+Run the SeQUeNCe two-node coherence comparison:
+
+```bash
+python simulations/sequence/sequence_load_sweep.py \
+  --coherences-ms 2,5,10,20,50,100,500 \
+  --duration 0.1 --memories 64 --replications 20 \
+  --out results/sequence_coherence
+```
+
+This event-discrete SeQUeNCe sweep is a validation comparison for the n=2
+coherence trajectory, not a reproduction of the simplified Monte Carlo model.
 
 For a larger run:
 
