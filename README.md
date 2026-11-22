@@ -5,7 +5,7 @@ Research code and reproducibility materials for the study **“Analysing Relevan
 **Author:** Mohammad Shahnawaz Faiyaz  
 **Research focus:** memory-assisted entanglement distribution, memory decoherence, application-qualified delivery, and quantum-memory relevance at network level.
 
-> **Scientific status.** This repository contains simplified Monte Carlo models. They are not SeQUeNCe simulations, are not hardware-calibrated, and do not implement a complete all-photonic repeater. Default parameters are illustrative sensitivity-analysis inputs. Interpret outputs only within the documented assumptions.
+> **Scientific status.** The baseline and AQMY scripts are simplified Monte Carlo models, not SeQUeNCe simulations. The separate SeQUeNCe experiment uses SeQUeNCe's discrete-event Timeline/Event/Process kernel with a custom finite-memory request abstraction; it does not yet exercise the stock router, RSVP, or entanglement-generation protocol stack end to end. None of the default parameters are hardware-calibrated. Interpret outputs only within the documented assumptions.
 
 ## What is included
 
@@ -13,11 +13,11 @@ Research code and reproducibility materials for the study **“Analysing Relevan
 - **AQMY sensitivity model:** the study-proposed Application-Qualified Memory Yield (AQMY), counting deliveries that pass readout, swapping, fidelity, and deadline conditions.
 - **Mathematical model:** Werner-state fidelity/visibility relationships, a study-derived end-to-end decoherence-budget feasibility condition, and the AQMY finite-run estimator.
 - **Hardware-profile template:** a CSV structure for entering traceable, device-specific memory measurements.
-- **Tests and CI:** unit tests and a GitHub Actions workflow.
+- **SeQUeNCe-kernel load experiment:** concurrent Poisson request arrivals, finite memory capacity, link completion events, storage-age decoherence, swapping/readout qualification, and a 200,000–500,000 requests/s offered-load sweep. This is a custom abstraction scheduled on the SeQUeNCe kernel, not a full native protocol-stack experiment.\n- **Tests and CI:** unit tests and a GitHub Actions workflow.
 
 ## Quick start
 
-Python 3.10+ is recommended.
+The Monte Carlo scripts use Python 3.10+. The SeQUeNCe experiment requires Python 3.12+ and a separate SeQUeNCe installation.
 
 ```bash
 git clone https://github.com/Shahnawaz965/Quantum-Memory-Relevance.git
@@ -66,13 +66,13 @@ python -m unittest discover -s tests -v
 
 The scripts write their CSV/JSON summaries and PNG figures into the output folders supplied on the command line. The generated run folders are ignored by Git by default; preserve any experiment you intend to publish by copying it to a versioned results directory and recording its seed, trial count, configuration, and software versions.
 
-## Repository structure
+### SeQUeNCe environment and high-load experiment\n\nCreate a separate Python 3.12+ environment for SeQUeNCe (do not install it into the older Monte Carlo environment):\n\n```bash\npython3.12 -m venv .venv-sequence\nsource .venv-sequence/bin/activate\npython -m pip install --upgrade pip\npython -m pip install sequence==1.3.1\n```\n\nRun the default offered-load sweep (50 ms simulated time per load point):\n\n```bash\npython simulations/sequence/sequence_load_sweep.py \\\n  --rates 200000,250000,300000,350000,400000,450000,500000 \\\n  --duration 0.05 --memories 64 --seed 20261122 \\\n  --out results/sequence_load\n```\n\nThe CSV and JSON outputs record offered arrivals, accepted and blocked requests, completed and qualified requests, qualified deliveries per simulated second, latency, fidelity, mean/peak occupied memories, and SeQUeNCe event counts. The offered-load values are Poisson arrival intensities in requests/s, not guaranteed successful throughput. Increase `--duration` and repeat with multiple seeds before drawing stable conclusions. The model currently reserves one memory at each router per admitted request and uses exponential link-completion hazards; it is a controlled finite-capacity abstraction, not the stock SeQUeNCe RSVP or entanglement-generation protocol stack.\n\nSee [docs/SEQUENCE_LOAD_EXPERIMENT.md](docs/SEQUENCE_LOAD_EXPERIMENT.md) for assumptions and interpretation limits.\n\n## Repository structure
 
 ```text
 .
 ├── simulations/
 │   ├── baseline/       # Memory-assisted vs synchronized no-buffer model
-│   └── aqmy/           # AQMY and decoherence-budget sensitivity model
+│   ├── aqmy/           # AQMY and decoherence-budget sensitivity model\n│   └── sequence/       # SeQUeNCe-kernel concurrent-load experiment
 ├── results/            # Result-output instructions and reference documentation
 ├── docs/               # Mathematical model, references, reproducibility and limits
 ├── data/               # Template for device-specific hardware profiles
@@ -120,9 +120,9 @@ Detailed definitions and caveats are in [docs/MATHEMATICAL_MODEL.md](docs/MATHEM
 2. Werner-state visibility multiplication applies only under the assumptions documented in the mathematical model.
 3. AQMY is a study-proposed, application-qualified throughput estimator. Its novelty is not established by naming it; compare it with goodput, QIR, and quantum-network utility measures.
 4. The decoherence budget is an algebraic consequence of established state/noise models. Its use as a network feasibility diagnostic is proposed here; priority and novelty require a full literature review.
-5. Multimode crosstalk, timing jitter, concurrent traffic, queueing, dynamic routing, purification, correlated errors, and detailed optical protocols are not implemented.
-6. The synchronized no-buffer reference is not a physically complete all-photonic repeater.
-7. These scripts do not yet implement SeQUeNCe or the proposed CAQMA multimode allocation concept.
+5. The new SeQUeNCe-kernel load script models concurrent requests and finite memory admission, but does not yet implement native SeQUeNCe router RSVP, optical-channel photon transmission, built-in entanglement generation, or swapping protocols end to end.\n6. Multimode crosstalk, timing jitter, dynamic routing, purification, correlated errors, and detailed optical protocols are not implemented in the custom load abstraction.
+7. The synchronized no-buffer reference is not a physically complete all-photonic repeater.
+8. The proposed CAQMA multimode allocation concept is not implemented.
 
 Read [docs/SCIENTIFIC_STATUS_AND_LIMITATIONS.md](docs/SCIENTIFIC_STATUS_AND_LIMITATIONS.md) before quoting results or making novelty claims.
 
