@@ -1,0 +1,8 @@
+# Paper 2 Python dependencies
+numpy
+pandas
+matplotlib
+scipy
+
+# Optional protocol-level validation (install separately in a compatible Python environment):
+# sequence
