@@ -26,3 +26,12 @@ Paper 2 is maintained independently in [Paper-2/](../Paper-2/). Its finite-capac
 ## Reproducibility
 
 Follow the installation and execution instructions in the [main project README](../README.md). Existing root-level paths are intentionally retained for backward compatibility.
+
+
+## Verified results archive
+
+- [P1–P4 verified numerical results and SeQUeNCe E1 scope](results/P1-P4_VERIFIED_RESULTS.md)
+- [P1–P4 aggregate results CSV](results/p1_p4_aggregate_results.csv)
+- [Manuscript version archive](manuscripts/README.md)
+
+**Data-provenance note:** The numerical tables are transcribed from the checked six-page P1–P4 manuscript. The raw 13-case CSV/JSON run outputs and SeQUeNCe E1 CSVs are referenced by that manuscript as being on a research pull-request branch; they are not present in this repository tree yet. The aggregate CSV is therefore a manuscript-derived table, not raw simulation output.
