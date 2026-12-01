@@ -133,3 +133,12 @@ Do not combine P5 arrival counts with P1–P4 request-cycle counts. The units an
 ## Key external model source
 
 S.-H. Wei et al., “Crosstalk-constrained multimode capacity of spectro-temporally multiplexed quantum memories,” *Optics Letters*, vol. 51, no. 20, pp. 5770–5773 (2026), DOI: [10.1364/OL.614273](https://doi.org/10.1364/OL.614273). The paper's zero-jitter, unit-intrinsic-fidelity usable-mode fractions are used as capacity ceilings only; the detailed crosstalk model is not reimplemented here.
+
+## Archived result outputs
+
+- [P5/P6 pilot results summary](RESULTS_SUMMARY.md)
+- [P5 replication-level CSV](p5_replication_results.csv)
+- [P6 independent allocation-validation CSV](p6_allocation_validation.csv)
+- [Figure regeneration instructions](FIGURES_README.md)
+
+The results summary records run scale, selected validation outcomes, model assumptions, and limitations. The P5 results are a path-level loss-system abstraction; P6 uses published zero-jitter usable-mode fractions as capacity ceilings and does not reproduce the complete device crosstalk model. The SeQUeNCe script is a component-level validation test and should not be described as a completed three-link network validation.
