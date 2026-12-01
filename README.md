@@ -7,6 +7,8 @@ This repository contains two related but distinct research studies on quantum me
 Original memory-relevance study: memory-assisted entanglement distribution, decoherence sensitivity, and application-qualified delivery under the simplified model assumptions.
 
 - **Entry point:** [Paper-1/README.md](Paper-1/README.md)
+- **Verified P1–P4 results:** [P1-P4_VERIFIED_RESULTS.md](Paper-1/results/P1-P4_VERIFIED_RESULTS.md)
+- **Aggregate results table:** [p1_p4_aggregate_results.csv](Paper-1/results/p1_p4_aggregate_results.csv)
 - **Main implementation:** [simulations/](simulations/)
 - **Mathematical model:** [docs/MATHEMATICAL_MODEL.md](docs/MATHEMATICAL_MODEL.md)
 - **Scientific limitations:** [docs/SCIENTIFIC_STATUS_AND_LIMITATIONS.md](docs/SCIENTIFIC_STATUS_AND_LIMITATIONS.md)
